@@ -8,4 +8,8 @@ artifacts/selector/weights.json -text diff
 reports/selector/*.json -text diff
 reports/selector/*.csv -text diff
 reports/selector/*.html -text
+reports/selector/m2/*.json -text diff whitespace=cr-at-eol
+reports/selector/m2/*.csv -text diff whitespace=cr-at-eol
+scripts/m2/*.py -text diff whitespace=cr-at-eol
+scripts/m2/PROTOCOL.md -text diff whitespace=cr-at-eol
 web/selector/data.js -text diff

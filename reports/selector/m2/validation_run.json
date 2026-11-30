@@ -1,0 +1,65 @@
+{
+  "scope": "exploratory reused validation only; no new test evaluation",
+  "inputs_sha256": {
+    "data/processed/selector/rows.csv": "e2e979f06a1b32a143cc41a5c37cdd4fd26bb0fecc624fdfdad287d1c0a26cdb",
+    "artifacts/selector/features_response.npy": "ebce14b11c1128e82eb92a6ae0d38f6919b674a4ffd030601b3eaa50eca44a28",
+    "artifacts/selector/features_response.json": "bc14139526f5aed8d81e5b22a52791f2707db47f619a6ea2f66c67d4ff5e645f",
+    "artifacts/selector/model_bundle.rds": "7f9b4451ae9970333c186b601bef29404c3d1900eec9b76689228b9b076403ce",
+    "artifacts/selector/val_probabilities.csv": "742e9350abcd1eedbfad68a6889201769bf9f391d1004f9733b3d6d39005afc2",
+    "reports/selector/validation_metrics.csv": "c8f960954949f6e4072cec21311d20524ceae62a7c51021a39f68d806a83b7da"
+  },
+  "xgboost_version": "3.1.2",
+  "sklearn_version": "1.8.0",
+  "xgboost_parameters": {
+    "objective": "multi:softprob",
+    "num_class": 10,
+    "tree_method": "hist",
+    "max_bin": 128,
+    "eta": 0.1,
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 3,
+    "reg_lambda": 2,
+    "nthread": 8,
+    "seed": 310,
+    "device": "cuda"
+  },
+  "max_depths": [
+    4,
+    6
+  ],
+  "boosting_rounds": 300,
+  "model_fits": {
+    "xgboost_depth4": {
+      "elapsed_seconds": 27.94549149996601,
+      "device": "cuda:0"
+    },
+    "xgboost_depth6": {
+      "elapsed_seconds": 37.56669820001116,
+      "device": "cuda:0"
+    },
+    "response_word_char_svm": {
+      "elapsed_seconds": 49.64604339998914,
+      "word_features": 20000,
+      "char_features": 30000
+    }
+  },
+  "bootstrap": {
+    "unit": "group_id",
+    "resamples": 1500,
+    "seed": 310,
+    "paired": true,
+    "adjusted_for_multiple_comparisons": false
+  },
+  "fixed_soft_votes": {
+    "soft_vote_logistic_tfidf": [
+      "response_glmnet",
+      "tfidf_glmnet"
+    ],
+    "soft_vote_logistic_tfidf_xgb6": [
+      "response_glmnet",
+      "tfidf_glmnet",
+      "xgboost_depth6"
+    ]
+  }
+}
