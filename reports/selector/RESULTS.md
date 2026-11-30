@@ -1,5 +1,7 @@
 # Persona Memory Selector results
 
+The [final M2 report](m2/README.md) adds the held-out SVM comparison and the matched-candidate example-selection experiment. This page documents the original R pipeline and study.
+
 These results concern synthetic generation-target classification. Human persona-quality effects remain pending until actual blinded ratings are complete.
 
 ## Data

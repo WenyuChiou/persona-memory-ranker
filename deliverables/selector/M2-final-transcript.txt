@@ -1,0 +1,75 @@
+Hi everyone, I'm Wenyu Chiou. My project is called Persona Memory Selector. It asks whether machine learning can recognize traits in written replies.
+
+
+I'll start with the question and the data, then follow the workflow from data preparation through the results.
+
+
+An AI agent can use retrieval-augmented generation, or RAG, to look up helpful text before it answers. In a vector search, the system turns a question and saved replies into lists of numbers that represent meaning. It uses those numbers to find replies about similar situations.
+
+Imagine someone suggests a new weekend activity. One reply might say, 'Let's try something new.' The reply on the left says, 'Maybe we should just stick to what we're doing and not take any chances.' Both replies are about weekend plans. They show different ways of reacting.
+
+So here's my question. Given one written reply, can a machine learning model predict which of ten trait labels it was written to express?
+
+
+For this project, I used BIG5-CHAT, a dataset of synthetic dialogues. Each row has a situation, a written reply, and a label set when the reply was generated. The label on the left is low openness. That's the answer the model is trying to predict.
+
+Openness covers trying new things. Conscientiousness covers planning. Extraversion is sociability, agreeableness is cooperation, and neuroticism is emotional reactivity. Each trait has a high and a low label, giving us ten classes.
+
+
+Here's how the project fits together. I cleaned the data, split it by scenario, then explored the training replies. I trained and compared several classifiers and calibrated the strongest one. Finally, I checked two things. How well did it predict the labels? Did the scores help the agent pick matching examples?
+
+
+I started with one hundred thousand rows. I dropped three hundred forty-four with missing text, fixed spacing, and masked names. I then explored the training replies. The ten labels had similar counts, and the median reply was 232 characters. The data also included several versions of each situation. That mattered for how I set up the benchmark.
+
+
+Think of the benchmark as an exam with a fixed answer key. If several replies come from the same scenario, I keep all of them together. That way, the test asks about situations the classifier did not train on. I fit and tune models using the training split, compared pipelines on validation, and kept 14,577 replies from 1,239 scenario groups for the final test.
+
+For each test reply, the model predicts one of the ten labels. I compare it with the label already in BIG5-CHAT. Accuracy is the fraction of predictions that match.
+
+
+A classifier needs numbers it can learn from. One option is an embedding, which summarizes the meaning of a reply as a vector. Another is to count words and short character patterns, then give more weight to patterns that are distinctive across replies. That's the idea behind TF-IDF.
+
+I compared logistic regression, random forest, XGBoost, and a linear support vector machine, or SVM. I also tried two ensembles that average predictions across models. Some pipelines read the situation as well as the reply. The SVM reads the reply alone. To compare the options, I first had to decide how to tune them.
+
+
+For the two models I tuned in R, I split the training scenarios into three folds. Look at the first row. I fit on two folds and checked how well that setting worked on the third. In the next two rows, a different fold gets its turn. Any text features that had to be learned came from the fitting folds each time.
+
+For example, the logistic model did better when I applied less of a penalty to its weights. The average fold score was about 0.58, compared with 0.53 for the stronger penalty. I compared two XGBoost tree depths on the separate validation split. The linear SVM entered with one fixed setting. Now we can compare the pipelines.
+
+
+This table compares every pipeline on the same validation replies. To read the last column, think about one label. Did the model find the replies with that label? And when it predicted that label, how often was it right? F1 combines those two answers. Macro-F1 gives each label's F1 score equal weight.
+
+The original logistic pipeline scored about 0.58. The two-model ensemble got to about 0.64. The SVM reached about 0.74, so I selected the SVM and its word-and-character features as a package.
+
+
+The SVM gives ten raw scores. These are useful for choosing a label. For example selection, I also want a number I can combine with the similarity score. So I calibrated the SVM scores, which means converting them to estimated probabilities using labeled examples.
+
+I went back to the training folds. Each fold received scores from a model fitted on the other two. I used those scores and the known labels to fit a conversion curve for each trait label. I scaled the ten probabilities to add up to one, then fixed the conversion before the final test.
+
+
+Here's what happened on the test replies. All four bars use the same answer key. The original logistic pipeline scored 0.588 on Macro-F1. The two-model ensemble reached 0.641. Most of the gain came with the SVM and its text features. Its score was already 0.749 before calibration and reached 0.751 after calibration.
+
+In terms of accuracy, the calibrated SVM matched the dataset label on about seventy-five out of a hundred replies. That answers our classification question for this dataset. It also gives us a way to revisit the opening example. Can the trait scores help the agent pick suitable examples?
+
+
+Let's go back to the weekend example. Suppose the agent needs a reply that expresses low openness. The first step uses vector similarity to find fifty replies from similar situations. Then the system reorders the same candidates. A reply moves up when the situation is similar and the classifier gives the requested trait a high score.
+
+The rule gives a quarter of the weight to similarity and three quarters to the trait score. The system keeps up to five examples within a fixed text limit. In the next comparison, I hold those choices fixed and swap the model that supplies the trait scores.
+
+
+Here's how I scored the examples. If the system picks three replies and two carry the requested label in the dataset, that question scores two out of three. I average that share across questions.
+
+In the first experiment, situation similarity alone gave 10.1 percent matching examples. Adding the original logistic trait scores raised the share to 71.9 percent. Graph ranking performed almost the same as that simpler ranking. So I kept the simpler rule for the SVM comparison.
+
+
+I ran the same eighty questions again. Each question had the same candidate list, ranking rule, and text limit. The dataset labels came in at the end to check the selected examples. On the left, logistic regression matched the requested label in 71.9 percent of selected examples on an average question. The ensemble reached 79.6 percent. The calibrated SVM reached 84.6 percent.
+
+On the right, the SVM improved the match rate by 12.7 percentage points over logistic regression. The line shows the uncertainty around that difference. I estimated it by resampling the same questions for both methods. The results suggest that a better classifier can help the agent choose examples with the requested trait, even when the two systems start with the same set of choices.
+
+
+The calibrated linear SVM was the strongest classifier in this project. On replies from held-out scenarios, it achieved 75.1 percent accuracy and a Macro-F1 of 0.751. In the retrieval test, its scores raised the average share of matching examples from 71.9 to 84.6 percent.
+
+The labels describe what synthetic replies were written to express. So the result supports classifying those replies and selecting examples in this dataset. To test whether the agent actually gives a more convincing response, I'd have people judge the answers without knowing which retrieval method was used.
+
+
+That brings us back to the original question of how an agent can find a fitting example. Thank you.

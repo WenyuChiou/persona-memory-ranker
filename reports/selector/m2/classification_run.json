@@ -1,0 +1,36 @@
+{
+  "source_sha256": {
+    "data/processed/selector/rows.csv": "e2e979f06a1b32a143cc41a5c37cdd4fd26bb0fecc624fdfdad287d1c0a26cdb",
+    "artifacts/selector/test_probabilities.csv": "c06074781f07e41f4685a8e09cdb1235e84720d79e1c0a180407d2e74041aeaa",
+    "artifacts/selector/model-extension-2026-11-11/model_extension.py": "d4f90b0e494dc7513ff783f73120f7cdaffe10627b1fb1377e0cba991f6f0487",
+    "artifacts/selector/model-extension-2026-11-11/comparison/validation_predictions.npz": "73f91c9ba936a2b2c5a0f4a01114abf70ed03ba1d3c7e14b2b87e4daaa7c12bf"
+  },
+  "protocol_sha256": "e25985084674a74d8a86c59e6d92b8780d480725319590e22da4e3122dcaad24",
+  "script_sha256": "d92ff66f5dbc100c1a934844990da234a0be4d68cfe26124657925f649cb05e4",
+  "versions": {
+    "sklearn": "1.8.0",
+    "numpy": "2.4.2",
+    "scipy": "1.17.0",
+    "joblib": "1.5.3"
+  },
+  "elapsed_seconds": 340.34082620000004,
+  "fold_sizes": [
+    23264,
+    23259,
+    23260
+  ],
+  "validation_exact_matches": 15296,
+  "training_rows": 69783,
+  "train_groups": 5853,
+  "word_features": 20000,
+  "char_features": 30000,
+  "test_predictions_changed_by_calibration": 240,
+  "artifacts_sha256": {
+    "holdout_predictions.npz": "eefb6f922efe977a54d8b6067821e3ce6e34a029d0cffb8230148ab42c8c6746",
+    "metrics.csv": "2a24398de0138a0a73e4740bfa136f3d7ed38eea963c69da164cb844ee7ccbff",
+    "paired_intervals.csv": "afa13636a0367e9ebf321711a1a3500f5da1cf4266afeb7d293ece45fab87277",
+    "per_class_f1.csv": "54f4581638de1bfc1f76ff5eb13ac6517b6afdf3e956b7832ec93d93240abc56",
+    "svm_calibrated.joblib": "09c554945d86744efabbffb4fef1ee534f76bb95733e5e8fcdccb7c89ad780b6",
+    "train_oof_margins.npz": "f91ce156f333f90cce71cecc1995e366c68fc00d6d5783cfeae7682adc23de62"
+  }
+}

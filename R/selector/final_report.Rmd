@@ -1,0 +1,127 @@
+---
+title: "Persona Memory Selector"
+author: "Wenyu Chiou"
+subtitle: "DSCI 310 M2 Final Report"
+output:
+  html_document:
+    toc: true
+params:
+  project_root: "../.."
+---
+
+Can a classifier identify which Big Five trait was expressed in a written reply, and can its scores help an agent pick examples that match a requested trait? This notebook audits the official data and recalculates the held-out results from the saved model predictions and selections. The scripts under R/selector and scripts/m2 document the original model fits.
+
+```{r setup, include=FALSE}
+root <- normalizePath(params$project_root, winslash = "/", mustWork = TRUE)
+knitr::opts_knit$set(root.dir = root)
+source(file.path(root, "R", "common.R"))
+pmr_utf8_locale()
+knitr::opts_chunk$set(echo = TRUE)
+read_data <- function(path, ...) read.csv(path, encoding = "UTF-8", stringsAsFactors = FALSE, ...)
+```
+
+## Data, cleaning, and exploratory analysis
+
+The [BIG5-CHAT corpus](https://huggingface.co/datasets/wenkai-li/big5_chat) contains synthetic dialogues with ten generation labels. A label combines one of five traits with a high or low level. Run the repository data preparation step to fetch the Apache 2.0 source CSV and recreate the grouped rows. The source manifest records the revision and SHA-256. The source label and the generation instruction are excluded from the classifier inputs. The preparation source in `src/persona_memory_selector/data.py` handles speaker masking and forms connected groups of related scenarios before assigning splits.
+
+```{r data-audit}
+raw_path <- "data/raw/selector/big5_chat_dataset.csv"
+rows_path <- "data/processed/selector/rows.csv"
+manifest <- jsonlite::fromJSON("reports/selector/source_manifest.json")
+actual_source_sha <- digest::digest(raw_path, file = TRUE, algo = "sha256", serialize = FALSE)
+stopifnot(identical(actual_source_sha, manifest$sha256))
+raw <- read_data(raw_path, na.strings = NULL)
+rows <- read_data(rows_path)
+present <- function(text) !is.na(text) & nzchar(trimws(text))
+usable <- present(raw$train_input) & present(raw$train_output)
+stopifnot(nrow(raw) == 100000L, sum(usable) == nrow(rows), nrow(rows) == 99656L)
+knitr::kable(data.frame(source = nrow(raw), excluded = sum(!usable), retained = nrow(rows)))
+stopifnot(!anyDuplicated(rows$row_id), length(unique(rows$label)) == 10L)
+groups <- unique(rows[c("group_id", "split")])
+stopifnot(!anyDuplicated(groups$group_id))
+knitr::kable(as.data.frame.matrix(table(rows$label, rows$split)), caption = "Class counts by split")
+knitr::kable(as.data.frame(table(groups$split)), caption = "Scenario groups by split")
+```
+
+```{r eda, fig.width=7, fig.height=4}
+train <- rows[rows$split == "train", ]
+reply_lengths <- nchar(train$model_response, type = "chars")
+print(summary(reply_lengths))
+hist(reply_lengths, breaks = 30, col = "#287F85", border = "white",
+     main = "Training response lengths", xlab = "Characters")
+abline(v = median(reply_lengths), lty = 2)
+```
+
+## Tuning and validation
+
+The R pipelines use grouped three-fold cross-validation. All variants within a scenario group stay together. The search varies the penalty for multinomial logistic regression and the split features and terminal node size for random forest. The later validation comparison includes XGBoost tree depths 4 and 6, soft votes between selected pipelines, and a fixed linear SVM with word and character TF-IDF. Validation Macro-F1 selected the SVM pipeline. It uses word 1–2 grams and character 3–5 grams within words, minimum document frequency 3, and `C = 1`. For calibration, each of three training folds receives scores from a classifier fitted on the other two folds. Ten logistic calibration curves convert those scores to probabilities, then the probabilities are normalized per reply. The training and calibration protocol fixes the seed at 310. See the included `R/selector/train.R`, `model_extension.py`, and `PROTOCOL.md`.
+
+```{r validation}
+cv <- read_data("reports/selector/cv_metrics.csv")
+knitr::kable(cv, digits = 4, caption = "R training-fold settings")
+validation <- read_data("reports/selector/m2/validation.csv")
+validation <- validation[order(-validation$macro_f1), c("candidate", "n", "macro_f1", "accuracy")]
+knitr::kable(validation, digits = 4, caption = "Selection on the validation split")
+```
+
+## Held-out classification
+
+Accuracy is the share of replies whose predicted tag equals the dataset tag. For each label, F1 balances precision and recall. Macro-F1 is the mean of the ten label-level F1 values. The packaged prediction CSV is a format conversion of the archived NPZ. It contains the archived predicted labels, IDs, and gold labels.
+
+```{r heldout}
+pred <- read_data("reports/selector/m2/heldout_labels.csv")
+held <- rows[rows$split == "test", ]
+stopifnot(nrow(pred) == nrow(held), !anyDuplicated(pred$row_id))
+matched <- match(pred$row_id, held$row_id)
+stopifnot(!anyNA(matched), all(pred$truth == held$label[matched]),
+          all(pred$group_id == held$group_id[matched]))
+classes <- sort(unique(rows$label))
+models <- c("logistic", "ensemble", "svm_raw", "svm_calibrated")
+score <- function(model) {
+  counts <- table(factor(pred$truth, levels = classes), factor(pred[[model]], levels = classes))
+  f1 <- 2 * diag(counts) / pmax(rowSums(counts) + colSums(counts), 1)
+  data.frame(model = model, n = nrow(pred), groups = length(unique(pred$group_id)),
+             accuracy = sum(diag(counts)) / sum(counts), macro_f1 = mean(f1))
+}
+test <- do.call(rbind, lapply(models, score))
+svm_root <- "reports/selector/m2"
+original <- read_data(file.path(svm_root, "classification.csv"))
+original <- original[match(test$model, original$model), ]
+stopifnot(all(abs(test$macro_f1 - original$macro_f1) < 1e-9),
+          all(abs(test$accuracy - original$accuracy) < 1e-9))
+knitr::kable(test, digits = 4)
+barplot(test$macro_f1, names.arg = c("Logistic", "Ensemble", "SVM", "Calibrated SVM"),
+        col = "#287F85", ylim = c(0, 1), ylab = "Macro-F1")
+```
+
+## Example selection
+
+Each of the 80 held-out queries starts with the same 50 candidates for each model. Selection uses 25% similarity and 75% estimated trait probability, at most five replies and a common 2,000-byte budget. The requested generation label is used after selection to score the examples. The outcome is the average of per-query match rates. A query with two matches out of three examples contributes two thirds.
+
+```{r retrieval}
+query <- read_data(file.path(svm_root, "per_query.csv"))
+picks <- read_data(file.path(svm_root, "selected_examples.csv"))
+stopifnot(length(unique(query$case_id)) == 80L, nrow(query) == 240L,
+          all(query$examples <= 5), all(query$bytes <= 2000))
+selected <- merge(picks, query[c("case_id", "model", "trait")], by = c("case_id", "model"))
+stopifnot(nrow(selected) == nrow(picks))
+selected$matches <- as.integer(selected$generation_label == selected$trait)
+counts <- aggregate(matches ~ case_id + model, selected, sum)
+sizes <- aggregate(rank ~ case_id + model, selected, length)
+count_audit <- merge(merge(counts, sizes, by = c("case_id", "model")), query, by = c("case_id", "model"))
+stopifnot(nrow(count_audit) == nrow(query), all(count_audit$matches == count_audit$hits),
+          all(count_audit$rank == count_audit$examples),
+          all(abs(count_audit$matches / count_audit$rank - count_audit$target_match) < 1e-9))
+match_summary <- aggregate(target_match ~ model, count_audit, mean)
+expected_match <- read_data(file.path(svm_root, "retrieval.csv"))
+stopifnot(all(abs(match_summary$target_match -
+          expected_match$mean_target_match[match(match_summary$model, expected_match$model)]) < 1e-9))
+knitr::kable(match_summary, digits = 4, caption = "Mean target-label share across the same 80 queries")
+intervals <- read_data(file.path(svm_root, "retrieval_intervals.csv"))
+knitr::kable(intervals[intervals$metric == "target_match", ], digits = 4,
+             caption = "Archived paired query-bootstrap intervals")
+```
+
+## Interpretation and next test
+
+The calibrated linear SVM achieved approximately 75.1% accuracy and 0.751 Macro-F1 on the scenario-held-out classification set. Its scores increased the mean share of selected replies that carried the requested generation label from 71.9% for logistic regression to 84.6%. These experiments use synthetic labels and measure example selection. A blinded review of generated responses would test whether the examples help the agent answer in character.

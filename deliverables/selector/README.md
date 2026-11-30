@@ -1,19 +1,19 @@
 # 課程交付與閱讀順序
 
-這個專案測試：AI 套用同一份人格設定後，能否透過分類過的行為範例，做出更符合角色的回答。
+這個專案先測試模型能否辨認回覆表現出的特質，再檢查分類分數是否有助於 AI 挑選符合指定特質的範例。
 
 1. 先讀[白話資料處理步驟](DATA_WALKTHROUGH.md)與[研究設計](../../docs/SELECTOR_PROTOCOL.md)，確認研究問題、資料來源與限制。
 2. 查看[清理報告](../../reports/selector/cleaning.json)與 [R EDA](../../reports/selector/eda.html)，了解原始資料如何變成可訓練的資料。
-3. 查看[實驗結果](../../reports/selector/RESULTS.md)，分清楚「辨識生成標籤」與「回答更符合角色」是不同成果。
+3. 查看[期末結果與重現步驟](../../reports/selector/m2/README.md)，了解分類準確率和範例匹配率。實際回答是否更符合角色，仍待人工盲評。
 4. 開啟[互動 Demo](https://wenyuchiou.github.io/persona-memory-ranker/selector/)，比較實際驗證案例與取回的範例。
 5. 正式評分先讀[評分手冊](REVIEW_GUIDE.md)，再使用離線評分網頁。答案對照表保留在本機 artifacts，不公開。
 
 ## 簡報與流程圖
 
-簡報對象是修 DSCI310 的同學。使用 **Presentations** 製作可編輯的文字、圖表與講者備註，使用 **research-talk-coach** 安排例子與說明順序。流程圖使用你常用的 **technical-visual-explainer**，以 imagegen 產生；圖像本身是 PNG，圖上的節點不是 PowerPoint 原生形狀。
+簡報對象是修 DSCI 310 的同學。期末版以週末活動為例，從向量檢索帶入十類分類，再用 P5 的可編輯流程圖串起清理、切分、EDA、模型調整與兩種評估。
 
 - [M1：清理、EDA 與分類，10 分鐘](M1-presentation-v4.pptx)；[完整講稿](M1-speaker-notes.md)。
-- [M2：完整實驗設計與自動結果，15 分鐘](M2-presentation-v4.pptx)；[完整講稿](M2-speaker-notes.md)。人工效果評估仍待完成。
+- [M2：期末簡報與逐頁 Notes](M2-final.pptx)、[純英文逐字稿](M2-final-transcript.txt)、[P5 流程圖](figures/m2-workflow.png)及 [R Notebook](../../R/selector/final_report.Rmd)。講稿排練時間為 13 分鐘。
 - [資料處理流程圖](figures/data-workflow.png)與[回答／檢索流程圖](figures/answer-workflow.png)；[製圖來源與檢查紀錄](figures/PROVENANCE.md)。
 
 簡報與英文講稿供課堂報告；本頁、資料步驟與評分手冊提供中文說明。合成語音影片保存在本機 `deliverables/video/selector/`，供排練參考，不代表學生已錄製或提交作業。

@@ -1,0 +1,4 @@
+model,queries,hits,total_examples,queries_with_match,mean_target_match,mean_any_match,mean_mean_cosine,mean_examples,mean_bytes
+logistic,80,173,241,76,0.7187499999999998,0.95,0.5108427373692395,3.0125,1848.1375
+ensemble,80,191,240,80,0.7958333333333332,1.0,0.5125455506145955,3.0,1849.2375
+svm_calibrated,80,205,243,80,0.845833333333333,1.0,0.5136247866476575,3.0375,1856.525
