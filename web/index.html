@@ -1,17 +1,76 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="refresh" content="0; url=selector/">
-  <title>Persona Memory Selector</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 46rem; margin: 10vh auto; padding: 1.5rem; color: #142735; }
-    a { color: #176d73; }
-  </style>
+  <meta name="description" content="A DSCI 310 project on classifying traits in dialogue and retrieving examples for AI personas. Explore the held-out results, code, and interactive demo.">
+  <title>Persona Memory Selector | DSCI 310</title>
+  <link rel="stylesheet" href="showcase.css">
 </head>
 <body>
-  <h1>Persona Memory Selector</h1>
-  <p>正在開啟課程專案 Demo。若頁面沒有自動跳轉，請<a href="selector/">按這裡</a>。</p>
+  <header class="site-header wrap">
+    <p class="project-name">Persona Memory Selector</p>
+    <a href="https://github.com/WenyuChiou/persona-memory-ranker">GitHub repository <span aria-hidden="true">↗</span></a>
+  </header>
+  <main class="wrap">
+    <section class="hero" aria-labelledby="title">
+      <p class="eyebrow">Wenyu Chiou · DSCI 310</p>
+      <h1 id="title">Can an AI agent find examples that fit its role?</h1>
+      <p class="lead">Two replies about the same situation can express different traits. We tested whether a machine learning model can tell those replies apart and use its scores to select examples for an AI persona.</p>
+      <div class="actions">
+        <a class="button primary" href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/reports/selector/m2/README.md">Read the final report <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="selector/">Try the original demo <span lang="zh-Hant">（繁中）</span></a>
+      </div>
+    </section>
+
+    <section class="results" aria-labelledby="results-title">
+      <h2 id="results-title">Two held-out evaluations</h2>
+      <div class="results-grid">
+        <article class="result" aria-labelledby="classification-title">
+          <h3 id="classification-title">Predict the trait label</h3>
+          <p class="metric-description">Accuracy on 14,577 replies from unseen scenario groups.</p>
+          <dl class="comparison" aria-label="Classification accuracy by model">
+            <div>
+              <dt>Logistic regression</dt>
+              <dd><span class="bar" aria-hidden="true"><span style="--value: 59.2%"></span></span><span>59.2%</span></dd>
+            </div>
+            <div class="highlight">
+              <dt>Calibrated linear SVM</dt>
+              <dd><span class="bar" aria-hidden="true"><span style="--value: 75.1%"></span></span><strong>75.1%</strong></dd>
+            </div>
+          </dl>
+        </article>
+        <article class="result" aria-labelledby="retrieval-title">
+          <h3 id="retrieval-title">Select matching examples</h3>
+          <p class="metric-description">Average share of selected examples that carry the requested label, across 80 queries.</p>
+          <dl class="comparison" aria-label="Target-label match by scoring model">
+            <div>
+              <dt>Logistic regression</dt>
+              <dd><span class="bar" aria-hidden="true"><span style="--value: 71.9%"></span></span><span>71.9%</span></dd>
+            </div>
+            <div class="highlight">
+              <dt>Calibrated linear SVM</dt>
+              <dd><span class="bar" aria-hidden="true"><span style="--value: 84.6%"></span></span><strong>84.6%</strong></dd>
+            </div>
+          </dl>
+        </article>
+      </div>
+      <p class="qualification">The retrieval comparison holds the candidates and context budget fixed. The labels come from synthetic BIG5-CHAT dialogues. Whether better example selection improves generated answers still needs a blinded human study.</p>
+    </section>
+
+    <section class="reproduce" aria-labelledby="reproduce-title">
+      <h2 id="reproduce-title">Explore or reproduce</h2>
+      <ul class="resources">
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker#try-it-with-your-own-examples"><strong>Run the selector locally</strong><span>Use the bundled logistic model with your own query and examples.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/tree/main/scripts/m2"><strong>Read the research code</strong><span>Find the model comparison, calibration, and retrieval replay scripts.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/R/selector/final_report.Rmd"><strong>Recalculate the results in R</strong><span>Follow the notebook and the published evaluation records.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/deliverables/selector/M2-final.pptx"><strong>View the final slides</strong><span>Download the presentation with speaker notes.</span></a></li>
+      </ul>
+    </section>
+  </main>
+  <footer class="wrap site-footer">
+    <a href="https://huggingface.co/datasets/wenkai-li/big5_chat">BIG5-CHAT dataset</a>
+    <a href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/LICENSE">MIT code license</a>
+  </footer>
 </body>
 </html>
