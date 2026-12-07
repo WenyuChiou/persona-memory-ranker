@@ -2,7 +2,7 @@
 
 Can an AI agent find dialogue examples that express a requested trait? This DSCI 310 project trains a text classifier on labeled synthetic replies, then tests whether its scores help retrieve examples that fit the requested trait.
 
-[Project showcase](https://wenyuchiou.github.io/persona-memory-ranker/) · [Final report](reports/selector/m2/README.md) · [Interactive demo in Traditional Chinese](https://wenyuchiou.github.io/persona-memory-ranker/selector/) · [Final slides](deliverables/selector/M2-final.pptx)
+[Project showcase](https://wenyuchiou.github.io/persona-memory-ranker/) · [Final report](reports/selector/m2/README.md) · [Interactive demo in Traditional Chinese](https://wenyuchiou.github.io/persona-memory-ranker/selector/) · [Project archive](#what-we-archived)
 
 ## What we found
 
@@ -27,11 +27,16 @@ pms retrieve --input examples/selector_request.json --output selection.json
 
 Edit the [example request](examples/selector_request.json) to change the query, set one target trait, and provide dialogue examples the caller is authorized to use. The CLI returns selected original text, source references, and scores. The runnable CLI uses the bundled logistic classifier; the hosted demo displays the original validation cases and saved local model answers.
 
-## Read or reproduce the study
+## What we archived
 
-1. **Data and EDA.** Start with [the data walkthrough in Traditional Chinese](deliverables/selector/DATA_WALKTHROUGH.md) or the [R EDA report](reports/selector/eda.html). Cleaning retained 99,656 of 100,000 records. Each source scenario's associated replies stay in one split.
-2. **Final analysis.** The [results and reproduction guide](reports/selector/m2/README.md) links the [R Notebook](R/selector/final_report.Rmd), saved predictions, and selected examples. The notebook recalculates the held-out metrics from the published records.
-3. **Models and retrieval.** The [R training pipeline](R/selector/train.R) fits regularized logistic regression and random forests. The [final Python research scripts](scripts/m2/README.md) cover XGBoost, the linear SVM, training-only calibration, and the locked retrieval replay. The [locked protocol](scripts/m2/PROTOCOL.md) records settings and inputs for the original model runs.
-4. **Presentation.** The [final slides with speaker notes](deliverables/selector/M2-final.pptx) and [English transcript](deliverables/selector/M2-final-transcript.txt) explain the results in classroom terms.
+[Download the final course snapshot (ZIP)](https://github.com/WenyuChiou/persona-memory-ranker/archive/2a98d84e58409e1e8d7462573bbe395095ac8f76.zip) or [browse the pinned commit](https://github.com/WenyuChiou/persona-memory-ranker/tree/2a98d84e58409e1e8d7462573bbe395095ac8f76). The snapshot preserves the public course deliverables at commit `2a98d84`. To reproduce the analysis, start with the [final report and instructions](reports/selector/m2/README.md).
+
+| Deliverable | What you can inspect or reuse |
+| :--- | :--- |
+| Runnable software | [Python selector](src/persona_memory_selector/) with the [bundled logistic model](models/selector/logistic.json), a [sample request](examples/selector_request.json), and the [interactive demo](https://wenyuchiou.github.io/persona-memory-ranker/selector/). |
+| Data preparation | [Source revision and SHA-256](reports/selector/source_manifest.json), [cleaning summary](reports/selector/cleaning.json), and [R EDA](reports/selector/eda.html). Cleaning retained 99,656 of 100,000 records and grouped related replies before splitting. |
+| Model and retrieval code | [R training](R/selector/train.R), [Python comparison and replay scripts](scripts/m2/README.md), and the [locked measurement protocol](scripts/m2/PROTOCOL.md). |
+| Evaluation evidence | [Held-out predicted labels](reports/selector/m2/heldout_labels.csv), [results per query](reports/selector/m2/per_query.csv), and [selected examples](reports/selector/m2/selected_examples.csv). The [R Notebook](R/selector/final_report.Rmd) recalculates the headline metrics from these records. |
+| Presentation | [Slides with speaker notes](deliverables/selector/M2-final.pptx), [English transcript](deliverables/selector/M2-final-transcript.txt), and [workflow diagram](deliverables/selector/figures/m2-workflow.png). |
 
 The source data are [BIG5-CHAT](https://huggingface.co/datasets/wenkai-li/big5_chat), revision `adf1cd37997b498ff7b220827eaacdeb8aa6d905`, [Apache-2.0](docs/third-party/BIG5-CHAT-APACHE-2.0.txt). Its labels describe five traits at two settings in generated replies. The project code is [MIT-licensed](LICENSE).
