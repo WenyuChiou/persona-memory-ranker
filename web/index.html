@@ -20,6 +20,7 @@
       <div class="actions">
         <a class="button primary" href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/reports/selector/m2/README.md">Read the final report <span aria-hidden="true">↗</span></a>
         <a class="button secondary" href="selector/">Try the original demo <span lang="zh-Hant">（繁中）</span></a>
+        <a class="button secondary" href="#archive">Browse the project archive</a>
       </div>
     </section>
 
@@ -58,13 +59,15 @@
       <p class="qualification">The retrieval comparison holds the candidates and context budget fixed. The labels come from synthetic BIG5-CHAT dialogues. Whether better example selection improves generated answers still needs a blinded human study.</p>
     </section>
 
-    <section class="reproduce" aria-labelledby="reproduce-title">
-      <h2 id="reproduce-title">Explore or reproduce</h2>
+    <section class="reproduce" id="archive" aria-labelledby="archive-title">
+      <h2 id="archive-title">What we built and archived</h2>
       <ul class="resources">
-        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker#try-it-with-your-own-examples"><strong>Run the selector locally</strong><span>Use the bundled logistic model with your own query and examples.</span></a></li>
-        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/tree/main/scripts/m2"><strong>Read the research code</strong><span>Find the model comparison, calibration, and retrieval replay scripts.</span></a></li>
-        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/R/selector/final_report.Rmd"><strong>Recalculate the results in R</strong><span>Follow the notebook and the published evaluation records.</span></a></li>
-        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/deliverables/selector/M2-final.pptx"><strong>View the final slides</strong><span>Download the presentation with speaker notes.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker#try-it-with-your-own-examples"><strong>Runnable selector</strong><span>Python CLI, bundled logistic model, and a sample request that returns source-linked examples.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/deliverables/selector/DATA_WALKTHROUGH.md"><strong>Data preparation</strong><span>Pinned data revision, cleaning steps, and scenario-grouped splitting.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/tree/main/scripts/m2"><strong>Model comparison and retrieval code</strong><span>Training-only calibration, the locked settings, and the retrieval replay.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/blob/main/reports/selector/m2/README.md"><strong>Held-out results and reproduction guide</strong><span>Saved predictions, results per query, selected examples, and an R Notebook to recalculate the metrics.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker#what-we-archived"><strong>Final presentation materials</strong><span>PowerPoint with speaker notes, the English transcript, and the workflow diagram.</span></a></li>
+        <li><a href="https://github.com/WenyuChiou/persona-memory-ranker/archive/2a98d84e58409e1e8d7462573bbe395095ac8f76.zip"><strong>Download the final course snapshot</strong><span>ZIP of the public code and project records at commit 2a98d84.</span></a></li>
       </ul>
     </section>
   </main>
